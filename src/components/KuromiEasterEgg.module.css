@@ -1,0 +1,529 @@
+.secret {
+     position: relative;
+     z-index: 90;
+     display: flex;
+     justify-content: center;
+     margin: 0 auto clamp(4rem, 9vw, 7rem);
+     width: min(100%, 48rem);
+}
+
+.entry {
+     width: min(100%, 34rem);
+     border-top: 1px solid rgba(36, 31, 27, 0.12);
+     border-bottom: 1px solid rgba(36, 31, 27, 0.08);
+     padding: clamp(2.2rem, 6vw, 3.4rem) 1rem;
+     text-align: center;
+}
+
+.entryKicker {
+     margin-bottom: 1rem;
+     color: rgba(154, 139, 125, 0.78);
+     font-size: 0.68rem;
+     font-weight: 400;
+     letter-spacing: 0.24em;
+}
+
+.entryTitle {
+     color: var(--text);
+     font-family: Georgia, "Times New Roman", serif;
+     font-size: clamp(1.45rem, 5vw, 2.4rem);
+     font-weight: 400;
+     line-height: 1.12;
+}
+
+.entrySubtitle {
+     margin: 0.9rem auto 0;
+     max-width: 18rem;
+     color: rgba(36, 31, 27, 0.46);
+     font-size: 0.78rem;
+     font-weight: 300;
+     letter-spacing: 0.08em;
+     line-height: 1.8;
+}
+
+.trigger {
+     margin-top: 1.5rem;
+     border: 1px solid rgba(36, 31, 27, 0.16);
+     border-radius: 999px;
+     background: rgba(255, 250, 243, 0.5);
+     padding: 0.72rem 1.18rem;
+     color: rgba(36, 31, 27, 0.62);
+     font-size: 0.68rem;
+     font-weight: 500;
+     letter-spacing: 0.2em;
+     text-transform: uppercase;
+     transition:
+          border-color 0.35s ease,
+          background 0.35s ease,
+          color 0.35s ease,
+          transform 0.35s ease;
+}
+
+.trigger:hover {
+     border-color: rgba(216, 167, 160, 0.5);
+     background: rgba(255, 250, 243, 0.86);
+     color: var(--text);
+     transform: translateY(-1px);
+}
+
+.overlay {
+     position: fixed;
+     inset: 0;
+     z-index: 80;
+     display: grid;
+     place-items: center;
+     padding: 1rem;
+}
+
+.backdrop {
+     position: absolute;
+     inset: 0;
+     border: 0;
+     background: rgba(28, 23, 22, 0.46);
+     backdrop-filter: blur(14px);
+     animation: fadeOverlay 0.42s ease both;
+}
+
+.card {
+     position: relative;
+     width: min(100%, 26rem);
+     max-height: min(92vh, 44rem);
+     overflow: hidden auto;
+     border: 1px solid rgba(255, 250, 243, 0.54);
+     background:
+          radial-gradient(
+               circle at 50% 10%,
+               rgba(216, 167, 160, 0.18),
+               transparent 32%
+          ),
+          linear-gradient(
+               180deg,
+               rgba(255, 252, 247, 0.96),
+               rgba(246, 240, 232, 0.94)
+          );
+     padding: clamp(0.85rem, 3vw, 1.15rem);
+     box-shadow:
+          0 34px 120px rgba(20, 16, 14, 0.32),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.38);
+     animation: liftCard 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toolbar {
+     display: flex;
+     justify-content: flex-end;
+     gap: 0.8rem;
+     margin-bottom: 0.58rem;
+}
+
+.textButton {
+     border: 0;
+     background: transparent;
+     color: rgba(36, 31, 27, 0.46);
+     font-size: 0.66rem;
+     font-weight: 500;
+     letter-spacing: 0.18em;
+     text-transform: uppercase;
+     transition:
+          color 0.3s ease,
+          transform 0.3s ease;
+}
+
+.textButton:hover {
+     color: var(--text);
+     transform: translateY(-1px);
+}
+
+.cardHeader {
+     display: flex;
+     justify-content: space-between;
+     gap: 1rem;
+     border-top: 1px solid rgba(36, 31, 27, 0.1);
+     border-bottom: 1px solid rgba(36, 31, 27, 0.08);
+     padding: 0.58rem 0;
+     color: rgba(36, 31, 27, 0.38);
+     font-size: 0.64rem;
+     font-weight: 500;
+     letter-spacing: 0.2em;
+}
+
+.artworkFrame {
+     position: relative;
+     padding-top: clamp(0.25rem, 1.2vw, 0.5rem);
+}
+
+.idle {
+     pointer-events: none;
+}
+
+.artwork {
+     display: block;
+     width: min(100%, 23.5rem);
+     height: auto;
+     margin: -0.9rem auto -0.65rem;
+     filter: drop-shadow(0 18px 24px rgba(36, 31, 27, 0.08));
+}
+
+.shadowFill,
+.hoodFill,
+.earShineLeft,
+.earShineRight,
+.faceFill,
+.cheekLeft,
+.cheekRight,
+.skullFill,
+.ribbonFill,
+.ribbonKnotFill,
+.cakeBaseFill,
+.cakeCreamFill,
+.cakeDotFill,
+.plateFill,
+.pawLeftFill,
+.pawRightFill,
+.sparkle,
+.flame {
+     opacity: 0;
+}
+
+.drawLine,
+.drawSoft,
+.drawCake {
+     fill: none;
+     stroke-linecap: round;
+     stroke-linejoin: round;
+     stroke-dasharray: 1;
+     stroke-dashoffset: 1;
+}
+
+.drawLine {
+     stroke: #1f1a21;
+     stroke-width: 4.2;
+}
+
+.drawSoft {
+     stroke: #4d4350;
+     stroke-width: 2.8;
+}
+
+.drawCake {
+     stroke: #9c7844;
+     stroke-width: 2.8;
+}
+
+.drawing .drawOne,
+.drawing .drawTwo,
+.drawing .drawThree,
+.drawing .drawFour,
+.drawing .drawFive,
+.drawing .drawSix {
+     animation: drawStroke 1.08s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.filled .drawLine,
+.filled .drawSoft,
+.filled .drawCake,
+.sparkle .drawLine,
+.sparkle .drawSoft,
+.sparkle .drawCake {
+     stroke-dashoffset: 0;
+}
+
+.drawing .drawOne {
+     animation-delay: 0.16s;
+}
+
+.drawing .drawTwo {
+     animation-delay: 0.45s;
+}
+
+.drawing .drawThree {
+     animation-delay: 0.78s;
+}
+
+.drawing .drawFour {
+     animation-delay: 1.08s;
+}
+
+.drawing .drawFive {
+     animation-delay: 1.34s;
+}
+
+.drawing .drawSix {
+     animation-delay: 1.58s;
+}
+
+.shadowFill,
+.hoodFill,
+.earShineLeft,
+.earShineRight,
+.faceFill,
+.pawLeftFill,
+.pawRightFill,
+.cheekLeft,
+.cheekRight,
+.skullFill,
+.ribbonFill,
+.ribbonKnotFill,
+.cakeBaseFill,
+.cakeCreamFill,
+.cakeDotFill,
+.plateFill {
+     transition: opacity 0.9s ease;
+}
+
+.filled .shadowFill,
+.filled .hoodFill,
+.filled .earShineLeft,
+.filled .earShineRight,
+.filled .faceFill,
+.filled .pawLeftFill,
+.filled .pawRightFill,
+.filled .cheekLeft,
+.filled .cheekRight,
+.filled .skullFill,
+.filled .ribbonFill,
+.filled .ribbonKnotFill,
+.filled .cakeBaseFill,
+.filled .cakeCreamFill,
+.filled .cakeDotFill,
+.filled .plateFill,
+.sparkle .shadowFill,
+.sparkle .hoodFill,
+.sparkle .earShineLeft,
+.sparkle .earShineRight,
+.sparkle .faceFill,
+.sparkle .pawLeftFill,
+.sparkle .pawRightFill,
+.sparkle .cheekLeft,
+.sparkle .cheekRight,
+.sparkle .skullFill,
+.sparkle .ribbonFill,
+.sparkle .ribbonKnotFill,
+.sparkle .cakeBaseFill,
+.sparkle .cakeCreamFill,
+.sparkle .cakeDotFill,
+.sparkle .plateFill {
+     opacity: 1;
+}
+
+.sparkle,
+.flame {
+     transform-box: fill-box;
+     transform-origin: center;
+}
+
+.sparkle .sparkle,
+.sparkle .flame {
+     animation: sparkleIn 0.74s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sparkle .flame {
+     animation-name: flameIn;
+}
+
+.cardCopy {
+     margin: -0.15rem auto 0;
+     border-top: 1px solid rgba(36, 31, 27, 0.1);
+     padding: 0.9rem 0 0.2rem;
+     text-align: center;
+}
+
+.message {
+     opacity: 0;
+     color: var(--text);
+     font-family: Georgia, "Times New Roman", serif;
+     font-size: clamp(1.55rem, 6vw, 2.2rem);
+     font-weight: 400;
+     letter-spacing: 0.02em;
+     line-height: 1;
+}
+
+.subMessage {
+     margin-top: 0.5rem;
+     opacity: 0;
+     color: rgba(36, 31, 27, 0.44);
+     font-size: 0.72rem;
+     font-weight: 300;
+     letter-spacing: 0.14em;
+     line-height: 1.7;
+}
+
+.sparkle .message {
+     animation: messageIn 0.75s ease forwards;
+     animation-delay: 0.24s;
+}
+
+.sparkle .subMessage {
+     animation: messageIn 0.75s ease forwards;
+     animation-delay: 0.44s;
+}
+
+@keyframes fadeOverlay {
+     from {
+          opacity: 0;
+     }
+     to {
+          opacity: 1;
+     }
+}
+
+@keyframes liftCard {
+     from {
+          opacity: 0;
+          transform: translateY(18px) scale(0.985);
+     }
+     to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+     }
+}
+
+@keyframes drawStroke {
+     to {
+          stroke-dashoffset: 0;
+     }
+}
+
+@keyframes fillIn {
+     from {
+          opacity: 0;
+     }
+     to {
+          opacity: 1;
+     }
+}
+
+@keyframes sparkleIn {
+     0% {
+          opacity: 0;
+          transform: scale(0.58) rotate(-10deg);
+     }
+     55% {
+          opacity: 1;
+          transform: scale(1.08) rotate(4deg);
+     }
+     100% {
+          opacity: 0.92;
+          transform: scale(1) rotate(0deg);
+     }
+}
+
+@keyframes flameIn {
+     0% {
+          opacity: 0;
+          transform: scale(0.52) translateY(5px);
+     }
+     60% {
+          opacity: 1;
+          transform: scale(1.08) translateY(0);
+     }
+     100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+     }
+}
+
+@keyframes messageIn {
+     from {
+          opacity: 0;
+          transform: translateY(7px);
+     }
+     to {
+          opacity: 1;
+          transform: translateY(0);
+     }
+}
+
+@media (max-width: 640px) {
+     .secret {
+          margin-bottom: 4rem;
+     }
+
+     .entry {
+          padding: 2rem 0.6rem;
+     }
+
+     .overlay {
+          align-items: center;
+          padding: 0.8rem;
+     }
+
+     .card {
+          width: min(100%, 23.5rem);
+          max-height: 91vh;
+          padding: 0.9rem;
+     }
+
+     .toolbar {
+          margin-bottom: 0.65rem;
+     }
+
+     .cardHeader {
+          font-size: 0.58rem;
+          letter-spacing: 0.16em;
+     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .backdrop,
+     .card,
+     .artworkFrame .drawOne,
+     .artworkFrame .drawTwo,
+     .artworkFrame .drawThree,
+     .artworkFrame .drawFour,
+     .artworkFrame .drawFive,
+     .artworkFrame .drawSix,
+     .artworkFrame .shadowFill,
+     .artworkFrame .hoodFill,
+     .artworkFrame .earShineLeft,
+     .artworkFrame .earShineRight,
+     .artworkFrame .faceFill,
+     .artworkFrame .cheekLeft,
+     .artworkFrame .cheekRight,
+     .artworkFrame .skullFill,
+     .artworkFrame .ribbonFill,
+     .artworkFrame .ribbonKnotFill,
+     .artworkFrame .cakeBaseFill,
+     .artworkFrame .cakeCreamFill,
+     .artworkFrame .cakeDotFill,
+     .artworkFrame .plateFill,
+     .artworkFrame .pawLeftFill,
+     .artworkFrame .pawRightFill,
+     .artworkFrame .sparkle,
+     .artworkFrame .flame,
+     .artworkFrame .message,
+     .artworkFrame .subMessage {
+          animation: none;
+     }
+
+     .artworkFrame .drawLine,
+     .artworkFrame .drawSoft,
+     .artworkFrame .drawCake {
+          stroke-dashoffset: 0;
+     }
+
+     .backdrop,
+     .card,
+     .artworkFrame .shadowFill,
+     .artworkFrame .hoodFill,
+     .artworkFrame .earShineLeft,
+     .artworkFrame .earShineRight,
+     .artworkFrame .faceFill,
+     .artworkFrame .cheekLeft,
+     .artworkFrame .cheekRight,
+     .artworkFrame .skullFill,
+     .artworkFrame .ribbonFill,
+     .artworkFrame .ribbonKnotFill,
+     .artworkFrame .cakeBaseFill,
+     .artworkFrame .cakeCreamFill,
+     .artworkFrame .cakeDotFill,
+     .artworkFrame .plateFill,
+     .artworkFrame .pawLeftFill,
+     .artworkFrame .pawRightFill,
+     .artworkFrame .sparkle,
+     .artworkFrame .flame,
+     .artworkFrame .message,
+     .artworkFrame .subMessage {
+          opacity: 1;
+          transform: none;
+     }
+}

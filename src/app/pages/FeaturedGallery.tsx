@@ -1,135 +1,152 @@
-import { useState } from "react";
-import { useGSAP, gsap, SplitText } from "@/lib/gsap";
 import Image from "next/image";
-import {
-  featured_memoir_1,
-  featured_memoir_2,
-  featured_memoir_3,
-  featured_memoir_4,
-  featured_memoir_5,
-  featured_memoir_6,
-  featured_memoir_7,
-} from "public";
+import { photoFrames, siteMeta } from "@/data/birthdayArchive";
 
 /**
  * @component FeaturedGallery
- * @description An interactive gallery section that showcases featured works.
- * This component allows users to click on thumbnails to change the main
- * displayed image. It uses `useState` to manage the active image and GSAP
- * to create scroll-triggered animations for the title and descriptive text,
- * revealing the content as the user scrolls into the section.
+ * @description A static editorial entry for the selected frames in the birthday archive.
  */
 export default function FeaturedGallery() {
-  // Manages the currently displayed image.
-  const [selectedImage, setSelectedImage] = useState(featured_memoir_1);
+     const selectedFrames = photoFrames.filter((frame) =>
+          ["S", "A"].includes(frame.priority),
+     );
+     const coverFrame =
+          selectedFrames.find((frame) => frame.priority === "S") ??
+          selectedFrames[0];
+     const featuredFrames = selectedFrames.filter(
+          (frame) => frame.priority === "A",
+     );
+     const getFeaturedAspectClass = (frameId: string, index: number) => {
+          const frameAspectMap: Record<string, string> = {
+               "frame-03": "aspect-[4/3]",
+               "frame-05": "aspect-[9/16]",
+               "frame-06": "aspect-[9/16]",
+               "frame-07": "aspect-[9/16]",
+          };
 
-  // Defines the gallery images.
-  const images = [
-    { src: featured_memoir_1, num: "01" },
-    { src: featured_memoir_4, num: "02" },
-    { src: featured_memoir_3, num: "03" },
-    { src: featured_memoir_6, num: "04" },
-    { src: featured_memoir_2, num: "05" },
-    { src: featured_memoir_5, num: "06" },
-    { src: featured_memoir_7, num: "07" },
-  ];
+          return (
+               frameAspectMap[frameId] ??
+               (index % 2 === 0 ? "aspect-[4/5]" : "aspect-[5/4]")
+          );
+     };
 
-  // Finds data for selected image.
-  const selectedImageData =
-    images.find((img) => img.src === selectedImage) || images[0];
+     return (
+          <section
+               id="featured-container"
+               className="relative min-h-screen w-full overflow-hidden bg-background px-5 py-20 sm:px-10 lg:px-16"
+          >
+               <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                         <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.28em] text-taupe sm:text-xs">
+                              THE 18 FRAMES
+                         </p>
+                         <h2 className="max-w-3xl font-serif text-[clamp(2.15rem,4vw,4.5rem)] font-normal leading-[1.06] tracking-[-0.018em] text-text">
+                              不是相册，是一些被留下的瞬间。
+                         </h2>
+                    </div>
 
-  useGSAP(() => {
-    // Splits page title for animation.
-    const splitPageName = new SplitText("#page-feature", {
-      type: "chars",
-    });
+                    <p className="max-w-105 text-sm font-light leading-7 text-text/62 [text-wrap:pretty] lg:text-right">
+                         十八张照片，不是为了展示全部，只是把那些值得被记住的片刻，轻轻放好。
+                    </p>
+               </div>
 
-    // Creates the main animation timeline.
-    const timeline = gsap.timeline({
-      defaults: {
-        ease: "expo.out",
-      },
-      scrollTrigger: {
-        trigger: "#featured-container",
-        snap: 1,
-        start: "top 50%",
-        end: "bottom bottom",
-      },
-    });
+               {coverFrame ? (
+                    <div className="relative z-10 mt-16 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(260px,360px)] lg:items-end">
+                         <figure className="group w-full max-w-[560px] lg:max-w-[620px]">
+                              <div className="relative aspect-[2/3] max-h-[72vh] overflow-hidden border border-line bg-paper p-3 shadow-custom">
+                                   <div className="relative h-full w-full overflow-hidden">
+                                        <Image
+                                             data-cursor-hover
+                                             data-cursor-size="90"
+                                             src={coverFrame.src}
+                                             alt={coverFrame.alt}
+                                             fill
+                                             sizes="(max-width: 1024px) 100vw, 68vw"
+                                             className="object-cover opacity-92 saturate-75 transition duration-700 group-hover:scale-[1.02] group-hover:opacity-100"
+                                             style={{
+                                                  objectPosition:
+                                                       coverFrame.objectPosition ??
+                                                       "center center",
+                                             }}
+                                             priority
+                                        />
+                                   </div>
+                              </div>
+                         </figure>
 
-    timeline
-      // GSAP: Animates page title characters.
-      .fromTo(
-        splitPageName.chars,
-        { opacity: 0, x: 5 },
-        { opacity: 1, x: 0, duration: 0.4, stagger: 0.05 },
-      )
-      // GSAP: Animates main text block.
-      .fromTo(
-        "#main-text",
-        { y: 460, opacity: 0 },
-        { y: 330, opacity: 1, stagger: 0.5 },
-      );
-  });
-  return (
-    <section
-      id="featured-container"
-      className="page-size page-padding relative" // Main featured section container.
-    >
-      <>
-        <span id="page-feature" className="text-6xl font-rosaline">
-          {/* Animated page title. */}
-          featured gallery
-        </span>
+                         <div className="border-t border-accent/40 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                              <p className="mb-5 text-xs font-light uppercase tracking-[0.2em] text-accent">
+                                   FRAME 01 / 18
+                              </p>
+                              <div className="mb-8">
+                                   <p className="text-xl font-medium tracking-[0.08em] text-text">
+                                        {coverFrame.label}
+                                   </p>
+                              </div>
+                              <p className="text-sm font-light leading-7 text-text/62 [text-wrap:pretty]">
+                                   {coverFrame.caption}
+                              </p>
+                              <p className="mt-10 font-serif text-4xl leading-none text-taupe/35 sm:text-5xl">
+                                   {siteMeta.birthdayDate}
+                              </p>
+                         </div>
+                    </div>
+               ) : null}
 
-        <div id="main-text" className="absolute translate-y-85">
-          {/* Animated main text block. */}
-          <span className="text-sm font-light">{selectedImageData.num}/07</span>
-          <p className="text-4xl font-extrabold uppercase tracking-widest">
-            Retro Girl
-          </p>
-          <p className="text-6xl font-extrabold uppercase">
-            Solitaria Metropolis
-          </p>
-        </div>
-      </>
-      <>
-        <div className="flex justify-end -mb-13">
-          <Image
-            data-cursor-hover
-            data-cursor-size="110"
-            src={selectedImage} // Displays the selected image.
-            alt="featured images"
-            className="h-130 w-110 object-cover -translate-y-16"
-          />
-        </div>
-      </>
-      <>
-        <div className="flex-tween gap-3">
-          {/* Container for image thumbnails. */}
-          {images.map((image, index) => (
-            <button
-              key={index}
-              onClick={() => setSelectedImage(image.src)}
-              className={`transition-all duration-300 cursor-pointer ${
-                selectedImage === image.src
-                  ? "scale-101 border-t-4 border-accent"
-                  : "opacity-70 hover:opacity-100"
-              }`}
-            >
-              <Image
-                data-cursor-hover
-                data-cursor-size="50"
-                src={image.src}
-                alt="images"
-                className={`h-50 w-50 object-cover ${
-                  selectedImage === image.src ? "grayscale-0" : "grayscale-100"
-                }`}
-              />
-            </button>
-          ))}
-        </div>
-      </>
-    </section>
-  );
+               <div className="relative z-10 mt-18 grid gap-8 md:grid-cols-2 lg:mt-22 lg:grid-cols-3">
+                    {featuredFrames.map((frame, index) => (
+                         <figure
+                              key={frame.id}
+                              className={`group border-t border-text/12 pt-4 ${
+                                   index % 3 === 1
+                                        ? "lg:translate-y-14"
+                                        : index % 3 === 2
+                                          ? "lg:-translate-y-8"
+                                          : ""
+                              }`}
+                         >
+                              <div
+                                   className={`relative overflow-hidden border border-line bg-paper p-2 ${getFeaturedAspectClass(
+                                        frame.id,
+                                        index,
+                                   )} max-h-[60vh]`}
+                              >
+                                   <div className="relative h-full w-full overflow-hidden">
+                                        <Image
+                                             data-cursor-hover
+                                             data-cursor-size="70"
+                                             src={frame.src}
+                                             alt={frame.alt}
+                                             fill
+                                             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                             className="object-cover opacity-88 saturate-75 transition duration-700 group-hover:scale-[1.02] group-hover:opacity-100"
+                                             style={{
+                                                  objectPosition:
+                                                       frame.objectPosition ??
+                                                       "center center",
+                                             }}
+                                        />
+                                   </div>
+                              </div>
+
+                              <figcaption className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2">
+                                   <span className="font-serif text-2xl leading-none text-accent/78 sm:text-3xl">
+                                        {String(index + 2).padStart(2, "0")}
+                                   </span>
+                                   <div>
+                                        <div className="mb-2">
+                                             <p className="text-sm font-medium tracking-[0.08em] text-text/76">
+                                                  {frame.label}
+                                             </p>
+                                        </div>
+                                        <p className="text-sm font-light leading-6 text-text/52 [text-wrap:pretty]">
+                                             {frame.caption}
+                                        </p>
+                                   </div>
+                              </figcaption>
+                         </figure>
+                    ))}
+               </div>
+               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_18%,rgba(208,165,151,0.12),transparent_28%)]" />
+          </section>
+     );
 }

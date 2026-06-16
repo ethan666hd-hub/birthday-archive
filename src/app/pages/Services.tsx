@@ -1,271 +1,356 @@
-import { useState } from "react";
-import { useGSAP, gsap, SplitText } from "@/lib/gsap";
+"use client";
+
 import Image from "next/image";
-import { services_1, services_2, services_3 } from "public";
+import type { CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import { siteMeta, timelineItems } from "@/data/birthdayArchive";
+import styles from "./TimelineArchive.module.css";
 
 /**
  * @component Services
- * @description An interactive section showcasing the different services offered.
- * This component uses `useState` to manage the currently selected service and
- * to prevent animation overlaps with a loading state. GSAP is used for two
- * main animations: a scroll-triggered timeline to reveal the entire section,
- * and a click-triggered timeline that smoothly transitions the text and image
- * when a new service is selected by the user.
+ * @description A scroll-linked private archive timeline that resolves at 06 / 18.
  */
 export default function Services() {
-  // Manages the currently active service.
-  const [selectedService, setSelectedService] = useState("Photography");
-  // Prevents animation overlap on click.
-  const [isImageLoading, setIsImageLoading] = useState(false);
+     const sectionRef = useRef<HTMLElement | null>(null);
+     const itemRefs = useRef<Array<HTMLElement | null>>([]);
+     const activeIndexRef = useRef(0);
+     const [activeIndex, setActiveIndex] = useState(0);
+     const [visibleItems, setVisibleItems] = useState<Set<number>>(
+          () => new Set([0]),
+     );
+     const [progress, setProgress] = useState(0);
 
-  // Defines the available services.
-  const services = [
-    {
-      name: "Photography",
-      image: services_1,
-    },
-    {
-      name: "Graphic Design",
-      image: services_2,
-    },
-    {
-      name: "Videography",
-      image: services_3,
-    },
-  ];
+     useEffect(() => {
+          const prefersReducedMotion = window.matchMedia(
+               "(prefers-reduced-motion: reduce)",
+          ).matches;
 
-  // Finds the current service object.
-  const currentService =
-    services.find((service) => service.name === selectedService) || services[0];
+          if (prefersReducedMotion) {
+               setProgress(1);
+               setVisibleItems(new Set(timelineItems.map((_, index) => index)));
+               activeIndexRef.current = timelineItems.length - 1;
+               setActiveIndex(timelineItems.length - 1);
+               return;
+          }
 
-  useGSAP(() => {
-    // Splits text elements for animation.
-    const splitPageName = new SplitText("#page-services", {
-      type: "chars",
-    });
-    const splitMain = new SplitText("#service-main", {
-      type: "chars",
-    });
-    const splitServicePara = new SplitText("#service-para", {
-      type: "lines",
-    });
+          const observers = itemRefs.current
+               .map((item, index) => ({ item, index }))
+               .filter(
+                    (
+                         entry,
+                    ): entry is {
+                         item: HTMLElement;
+                         index: number;
+                    } => Boolean(entry.item),
+               );
 
-    // Creates the main scroll-triggered timeline.
-    const timeline = gsap.timeline({
-      defaults: {
-        ease: "expo.inOut",
-      },
-      scrollTrigger: {
-        trigger: "#services-container",
-        snap: 1,
-        start: "top 50%",
-        end: "bottom bottom",
-      },
-    });
+          const intersectionObserver = new IntersectionObserver(
+               (entries) => {
+                    setVisibleItems((current) => {
+                         const next = new Set(current);
+                         for (const entry of entries) {
+                              const index = Number(
+                                   (entry.target as HTMLElement).dataset.index,
+                              );
+                              if (entry.isIntersecting) {
+                                   next.add(index);
+                              }
+                         }
+                         return next;
+                    });
 
-    timeline
-      // GSAP: Animates the page title.
-      .fromTo(
-        splitPageName.chars,
-        { opacity: 0, x: 5 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.4,
-          stagger: 0.05,
-        },
-      )
-      // GSAP: Animates the paragraph lines.
-      .fromTo(
-        splitServicePara.lines,
-        { opacity: 0, y: 20 },
+                    // Visibility and active image state are intentionally
+                    // separate so the preview does not flicker near boundaries.
+               },
+               {
+                    root: null,
+                    rootMargin: "-24% 0px -34% 0px",
+                    threshold: [0.18, 0.32, 0.5],
+               },
+          );
 
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          stagger: 0.5,
-        },
-      )
-      // GSAP: Animates the main service name.
-      .fromTo(
-        splitMain.chars,
-        { opacity: 0, x: -20 },
-        { opacity: 1, x: 0, duration: 0.4, stagger: 0.05 },
-      )
-      // GSAP: Fades in the service image.
-      .fromTo("#service-image", { opacity: 0 }, { opacity: 1, duration: 0.5 })
-      // GSAP: Fades in the service list.
-      .fromTo("#service-name", { opacity: 0 }, { opacity: 1, stagger: 0.1 });
-  });
+          for (const { item } of observers) {
+               intersectionObserver.observe(item);
+          }
 
-  // Handles changing the selected service.
-  const handleServiceClick = async (serviceName: string) => {
-    // Prevents re-triggering during animation.
-    if (isImageLoading) return;
+          let rafId = 0;
 
-    setIsImageLoading(true);
+          const updateProgress = () => {
+               if (!sectionRef.current) {
+                    return;
+               }
 
-    // Splits current text for exit animation.
-    const currentSplit = new SplitText("#service-main", {
-      type: "chars",
-    });
+               const rect = sectionRef.current.getBoundingClientRect();
+               const viewportHeight = window.innerHeight;
+               const start = viewportHeight * 0.68;
+               const end = -rect.height + viewportHeight * 0.34;
+               const nextProgress = (start - rect.top) / (start - end);
 
-    const clickTimeline = gsap.timeline();
+               setProgress(Math.min(1, Math.max(0, nextProgress)));
 
-    clickTimeline
-      // GSAP: Animates out current service name.
-      .to(currentSplit.chars, {
-        duration: 0.3,
-        opacity: 0,
-        x: -20,
-        stagger: 0.05,
-        ease: "expo.inOut",
-      })
-      // GSAP: Rotates image during transition.
-      .to(
-        "#service-image",
-        {
-          duration: 0.3,
-          rotation: -6,
-          ease: "power4.inOut",
-        },
-        "-=0.2",
-      )
-      // Updates state after exit animation.
-      .add(() => {
-        setSelectedService(serviceName);
-      })
-      // Starts entry animation for new service.
-      .add(() => {
-        setTimeout(() => {
-          const newSplit = new SplitText("#service-main", {
-            type: "chars",
-          });
+               const activationY = viewportHeight * 0.48;
+               let closestIndex: number | null = null;
+               let closestDistance = Number.POSITIVE_INFINITY;
 
-          gsap
-            .timeline()
-            // GSAP: Rotates image back into place.
-            .to("#service-image", {
-              duration: 0.3,
-              rotation: 6,
-              ease: "power4.inOut",
-            })
-            .fromTo(
-              newSplit.chars,
-              // GSAP: Animates in new service name.
-              { opacity: 0, x: -20 },
-              {
-                opacity: 1,
-                x: 0,
-                duration: 0.4,
-                stagger: 0.05,
-                ease: "expo.inOut",
-              },
-              "-=0.2",
-            )
-            // Resets the loading state.
-            .add(() => setIsImageLoading(false));
-        }, 50);
-      });
-  };
+               itemRefs.current.forEach((item, index) => {
+                    if (!item) {
+                         return;
+                    }
 
-  return (
-    <section
-      id="services-container"
-      className="page-size page-padding relative" // Main services section container.
-    >
-      <>
-        <span id="page-services" className="text-6xl font-rosaline">
-          {/* Animated page title. */}
-          services
-        </span>
-        <div className="flex-center translate-y-15">
-          <span
-            data-cursor-hover
-            data-cursor-size="70" // Animated main service title.
-            id="service-main"
-            className="service-text -rotate-z-3"
+                    const itemRect = item.getBoundingClientRect();
+                    const isNearViewport =
+                         itemRect.bottom > viewportHeight * 0.16 &&
+                         itemRect.top < viewportHeight * 0.82;
+
+                    if (!isNearViewport) {
+                         return;
+                    }
+
+                    const itemCenter = itemRect.top + itemRect.height / 2;
+                    const distance = Math.abs(itemCenter - activationY);
+
+                    if (distance < closestDistance) {
+                         closestDistance = distance;
+                         closestIndex = index;
+                    }
+               });
+
+               if (closestIndex === null) {
+                    return;
+               }
+
+               const currentItem = itemRefs.current[activeIndexRef.current];
+               const currentRect = currentItem?.getBoundingClientRect();
+               const currentCenter = currentRect
+                    ? currentRect.top + currentRect.height / 2
+                    : null;
+               const currentDistance =
+                    currentCenter === null
+                         ? Number.POSITIVE_INFINITY
+                         : Math.abs(currentCenter - activationY);
+               const switchBuffer = Math.min(96, viewportHeight * 0.12);
+               const shouldSwitch =
+                    closestIndex !== activeIndexRef.current &&
+                    (currentDistance === Number.POSITIVE_INFINITY ||
+                         closestDistance + switchBuffer < currentDistance);
+
+               if (shouldSwitch) {
+                    activeIndexRef.current = closestIndex;
+                    setActiveIndex(closestIndex);
+               }
+          };
+
+          const handleScroll = () => {
+               window.cancelAnimationFrame(rafId);
+               rafId = window.requestAnimationFrame(updateProgress);
+          };
+
+          updateProgress();
+          window.addEventListener("scroll", handleScroll, { passive: true });
+          window.addEventListener("resize", handleScroll);
+
+          return () => {
+               intersectionObserver.disconnect();
+               window.cancelAnimationFrame(rafId);
+               window.removeEventListener("scroll", handleScroll);
+               window.removeEventListener("resize", handleScroll);
+          };
+     }, []);
+
+     const activeItem = timelineItems[activeIndex] ?? timelineItems[0];
+
+     return (
+          <section
+               ref={sectionRef}
+               id="services-container"
+               className={styles["timeline-section"]}
+               style={
+                    {
+                         "--timeline-progress": progress,
+                    } as CSSProperties
+               }
           >
-            {currentService.name}
-          </span>
-        </div>
-        <div className="w-196 translate-y-70">
-          <p id="service-para" className="text-xs">
-            {/* Animated descriptive paragraph. */}
-            Memoir Veritas offers professional photography services specializing
-            in female portraiture, capturing{" "}
-            <span
-              data-cursor-hover
-              data-cursor-size="30"
-              className="text-sm font-rosaline text-accent"
-            >
-              authenticus
-            </span>{" "}
-            and artistic moments. She also provides{" "}
-            <span
-              data-cursor-hover
-              data-cursor-size="30"
-              className="text-sm font-rosaline text-accent"
-            >
-              videographie
-            </span>
-            , creating cinematic stories that bring images to life.
-            Additionally, she offers{" "}
-            <span
-              data-cursor-hover
-              data-cursor-size="30"
-              className="text-sm font-rosaline text-accent"
-            >
-              design graphique
-            </span>{" "}
-            services to craft visually compelling branding and promotional
-            materials. Every service is delivered with{" "}
-            <span
-              data-cursor-hover
-              data-cursor-size="30"
-              className="text-sm font-rosaline text-accent"
-            >
-              creativitas
-            </span>{" "}
-            and attention to detail.
-          </p>
-        </div>
-        <div
-          id="services"
-          className="flex flex-col translate-x-270 translate-y-20 text-4xl absolute font-thin tracking-wider uppercase text-right" // Interactive service selection list.
-        >
-          {services.map((service, idx) => (
-            <span
-              data-cursor-hover
-              data-cursor-size="70"
-              key={idx}
-              id="service-name"
-              onClick={() => handleServiceClick(service.name)}
-              className={`cursor-pointer transition-all duration-300 ${
-                selectedService === service.name
-                  ? "text-accent font-normal scale-105"
-                  : "opacity-70 hover:opacity-100 hover:scale-102"
-              } ${isImageLoading ? "pointer-events-none opacity-50" : ""}`}
-            >
-              {service.name}
-            </span>
-          ))}
-        </div>
-      </>
-      <>
-        <div className="flex justify-center h-full">
-          <Image
-            data-cursor-hover // The main service image.
-            data-cursor-size="110"
-            id="service-image"
-            src={currentService.image}
-            alt={`${currentService.name} service`}
-            className="h-90 w-90 object-cover rotate-6 z-10 -mt-75 transition-all duration-300"
-            priority
-          />
-        </div>
-      </>
-    </section>
-  );
+               <div className={styles["timeline-shell"]}>
+                    <div className={styles["timeline-heading"]}>
+                         <div>
+                              <p className={styles["timeline-eyebrow"]}>
+                                   TIMELINE / 2026 / {siteMeta.birthdayDate}
+                              </p>
+                              <h2 className={styles["timeline-title"]}>
+                                   时间慢慢走到今天
+                              </h2>
+                              <p className={styles["timeline-subtitle"]}>
+                                   时间慢慢走到今天，为她轻轻停了一下。
+                              </p>
+                         </div>
+
+                         <p className={styles["timeline-description"]}>
+                              有些片刻一开始只是普通日子，后来才发现，它们都在慢慢靠近同一个日期。
+                         </p>
+                    </div>
+
+                    <div className={styles["timeline-layout"]}>
+                         <div className={styles["timeline-track"]}>
+                              <div className={styles["timeline-line"]} />
+                              <div
+                                   aria-hidden="true"
+                                   className={styles["timeline-line-progress"]}
+                              />
+
+                              {timelineItems.map((item, index) => {
+                                   const isBirthday = item.type === "birthday";
+                                   const isVisible = visibleItems.has(index);
+                                   const isActive = activeIndex === index;
+
+                                   return (
+                                        <article
+                                             ref={(node) => {
+                                                  itemRefs.current[index] =
+                                                       node;
+                                             }}
+                                             key={item.id}
+                                             data-index={index}
+                                             className={[
+                                                  styles["timeline-item"],
+                                                  isVisible
+                                                       ? styles["is-visible"]
+                                                       : "",
+                                                  isActive
+                                                       ? styles["is-active"]
+                                                       : "",
+                                                  isBirthday
+                                                       ? styles["birthday-node"]
+                                                       : "",
+                                             ]
+                                                  .filter(Boolean)
+                                                  .join(" ")}
+                                        >
+                                             <div
+                                                  className={
+                                                       styles["timeline-dot"]
+                                                  }
+                                             />
+
+                                             <div
+                                                  className={
+                                                       styles["timeline-card"]
+                                                  }
+                                             >
+                                                  <p
+                                                       className={
+                                                            styles[
+                                                                 "timeline-date"
+                                                            ]
+                                                       }
+                                                  >
+                                                       {item.date}
+                                                  </p>
+                                                  <h3
+                                                       className={
+                                                            styles[
+                                                                 "timeline-item-title"
+                                                            ]
+                                                       }
+                                                  >
+                                                       {item.title}
+                                                  </h3>
+                                                  <p
+                                                       className={
+                                                            styles[
+                                                                 "timeline-copy"
+                                                            ]
+                                                       }
+                                                  >
+                                                       {item.description}
+                                                  </p>
+
+                                                  {item.image ? (
+                                                       <figure
+                                                            className={
+                                                                 styles[
+                                                                      "timeline-mobile-image"
+                                                                 ]
+                                                            }
+                                                       >
+                                                            <Image
+                                                                 src={
+                                                                      item.image
+                                                                 }
+                                                                 alt={
+                                                                      item.title
+                                                                 }
+                                                                 fill
+                                                                 sizes="(max-width: 768px) 90vw, 0vw"
+                                                                 className={
+                                                                      styles[
+                                                                           "timeline-preview-image"
+                                                                      ]
+                                                                 }
+                                                            />
+                                                       </figure>
+                                                  ) : null}
+
+                                                  {isBirthday ? (
+                                                       <div
+                                                            className={
+                                                                 styles[
+                                                                      "birthday-note"
+                                                                 ]
+                                                            }
+                                                       >
+                                                            <p>
+                                                                 今天，时间稍微停了一下，为你。
+                                                            </p>
+                                                            <span>
+                                                                 {
+                                                                      siteMeta.ageText
+                                                                 }{" "}
+                                                                 ·{" "}
+                                                                 {
+                                                                      siteMeta.personName
+                                                                 }
+                                                            </span>
+                                                       </div>
+                                                  ) : null}
+                                             </div>
+                                        </article>
+                                   );
+                              })}
+
+                              <div className={styles["archive-transition"]}>
+                                   <p>那些被保存下来的瞬间，还在下面</p>
+                                   <a href="#featured-container">
+                                        继续翻阅 18 帧
+                                   </a>
+                              </div>
+                         </div>
+
+                         <aside
+                              className={styles["timeline-preview"]}
+                              aria-label="Timeline image preview"
+                         >
+                              <div className={styles["timeline-preview-frame"]}>
+                                   {activeItem.image ? (
+                                        <Image
+                                             key={activeItem.id}
+                                             src={activeItem.image}
+                                             alt={activeItem.title}
+                                             fill
+                                             sizes="(max-width: 1024px) 0vw, 36vw"
+                                             className={
+                                                  styles[
+                                                       "timeline-preview-image"
+                                                  ]
+                                             }
+                                        />
+                                   ) : null}
+                              </div>
+                              <p className={styles["timeline-preview-caption"]}>
+                                   {activeItem.date} / {activeItem.title}
+                              </p>
+                         </aside>
+                    </div>
+               </div>
+          </section>
+     );
 }

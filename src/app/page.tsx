@@ -1,23 +1,23 @@
 "use client";
 
 import {
-  FeaturedGallery,
-  Home,
-  Profile,
-  Services,
-  Gallery,
-  Contact,
+     Contact,
+     FeaturedGallery,
+     Gallery,
+     Home,
+     Profile,
+     Services,
 } from "./pages";
 
 export default function MemoirVeritas() {
-  return (
-    <>
-      <Home />
-      <Profile />
-      <FeaturedGallery />
-      <Services />
-      <Gallery />
-      <Contact />
-    </>
-  );
+     return (
+          <>
+               <Home />
+               <Services />
+               <Profile />
+               <FeaturedGallery />
+               <Gallery />
+               <Contact />
+          </>
+     );
 }

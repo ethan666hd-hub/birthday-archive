@@ -10,102 +10,114 @@
  */
 
 :root {
-  /* Defines global CSS variables. */
-  --background: hsl(0, 0%, 7%);
-  --text: hsl(0, 0%, 96%);
-  --accent: hsl(70, 65%, 42%);
-  --sora: "Sora", sans-serif;
-  --rosaline: "Rosaline", sans-serif;
+     /* Defines global CSS variables. */
+     --background: #f8f4ed;
+     --paper: #fffaf3;
+     --text: #241f1b;
+     --muted: #766d63;
+     --line: rgba(36, 31, 27, 0.12);
+     --accent: #d8a7a0;
+     --champagne: #c8a96a;
+     --mist: #aebcc4;
+     --taupe: #9a8b7d;
+     --sora: "Sora", sans-serif;
+     --rosaline: "Rosaline", sans-serif;
 }
 
 @theme inline {
-  /* Extends Tailwind's default theme. */
-  --color-background: var(--background);
-  --color-text: var(--text);
-  --color-accent: var(--accent);
-  --font--sora: var(--sora);
-  --font-rosaline: var(--rosaline);
+     /* Extends Tailwind's default theme. */
+     --color-background: var(--background);
+     --color-paper: var(--paper);
+     --color-text: var(--text);
+     --color-muted: var(--muted);
+     --color-line: var(--line);
+     --color-accent: var(--accent);
+     --color-champagne: var(--champagne);
+     --color-mist: var(--mist);
+     --color-taupe: var(--taupe);
+     --font--sora: var(--sora);
+     --font-rosaline: var(--rosaline);
 }
 
 html body {
-  /* Sets base document styles. */
-  overflow-x: hidden;
-  background: var(--background);
-  color: var(--text);
-  font-family: var(--sora);
-  font-weight: 500;
-  scroll-behavior: smooth;
+     /* Sets base document styles. */
+     overflow-x: hidden;
+     background: var(--background);
+     color: var(--text);
+     font-family: var(--sora);
+     font-weight: 500;
+     scroll-behavior: smooth;
 }
 
 ::-webkit-scrollbar {
-  /* Customizes the browser scrollbar. */
-  width: 3px;
+     /* Customizes the browser scrollbar. */
+     width: 3px;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--accent);
+     background: var(--taupe);
 }
 ::-webkit-scrollbar-button {
-  display: none;
+     display: none;
 }
 
 .noise {
-  /* Applies a noise overlay effect. */
-  @apply bg-[url(/noise.png)] size-full bg-contain;
+     /* Applies a noise overlay effect. */
+     @apply bg-[url(/noise.png)] size-full bg-contain bg-blend-soft-light;
 }
 
 @utility flex-center {
-  /* Creates a flex-center utility. */
-  @apply flex items-center justify-center;
+     /* Creates a flex-center utility. */
+     @apply flex items-center justify-center;
 }
 @utility flex-tween {
-  /* Creates a flex-between utility. */
-  @apply flex items-center justify-between;
+     /* Creates a flex-between utility. */
+     @apply flex items-center justify-between;
 }
 @utility col-center {
-  /* Creates a column-center utility. */
-  @apply flex flex-col items-center justify-center;
+     /* Creates a column-center utility. */
+     @apply flex flex-col items-center justify-center;
 }
 
 @utility page-size {
-  /* Defines full-screen page size. */
-  @apply w-full h-screen overflow-hidden;
+     /* Defines full-screen page size. */
+     @apply w-full h-screen overflow-hidden;
 }
 
 @utility home-page-padding {
-  /* Sets padding for home page. */
-  @apply px-10 pt-20;
+     /* Sets padding for home page. */
+     @apply px-10 pt-20;
 }
 
 @utility page-padding {
-  /* Defines default page padding. */
-  @apply px-10 pt-10;
+     /* Defines default page padding. */
+     @apply px-10 pt-10;
 }
 
 @utility home-text {
-  /* Styles the main hero text. */
-  @apply text-[160px] font-extrabold uppercase whitespace-nowrap;
+     /* Styles the main hero text. */
+     @apply text-[160px] font-extrabold uppercase whitespace-nowrap;
 }
 
 @utility profile-text {
-  /* Styles the main profile text. */
-  @apply text-[185px] font-extrabold uppercase whitespace-nowrap;
+     /* Styles the main profile text. */
+     @apply text-[185px] font-extrabold uppercase whitespace-nowrap;
 }
 
 @utility service-text {
-  /* Styles the main services text. */
-  @apply text-[185px] font-rosaline whitespace-nowrap;
+     /* Styles the main services text. */
+     @apply text-[185px] font-rosaline whitespace-nowrap;
 }
 
 @utility gallery-text {
-  /* Styles the main gallery text. */
-  @apply text-[120px] uppercase font-extrabold whitespace-nowrap tracking-tighter;
+     /* Styles the main gallery text. */
+     @apply text-[120px] uppercase font-extrabold whitespace-nowrap tracking-tighter;
 }
 
 @utility contact-text {
-  @apply text-[140px] uppercase font-extrabold tracking-tighter text-center;
+     @apply text-[140px] uppercase font-extrabold tracking-tighter text-center;
 }
 
 @utility shadow-custom {
-  /* Creates a custom box shadow. */
-  @apply shadow-[6px_12px_20px_5px_rgba(18,_18,_18,_0.5)];
+     /* Creates a custom box shadow. */
+     @apply shadow-[0_22px_70px_rgba(88,_70,_54,_0.12)];
 }

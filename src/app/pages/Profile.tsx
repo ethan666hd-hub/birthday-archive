@@ -1,170 +1,112 @@
 import Image from "next/image";
-import { gsap, useGSAP, SplitText } from "@/lib/gsap";
-import { profile_1, profile_2, profile_3 } from "public";
+import {
+     personalityKeywords,
+     photoFrames,
+     siteMeta,
+} from "@/data/birthdayArchive";
 
 /**
  * @component Profile
- * @description Presents the artist's biography and visual identity.
- * This component uses GSAP to create a dynamic, scroll-triggered entrance
- * animation. It sequentially animates the title, a descriptive paragraph,
- * a large central text, and a cascade of profile images, creating a
- * narrative-rich introduction to the artist as the user scrolls.
+ * @description An editorial About Her section built from archive keywords.
  */
 export default function Profile() {
-  useGSAP(() => {
-    // Splits page title for animation.
-    const splitPageName = new SplitText("#page-profile", {
-      type: "chars",
-    });
-    // Splits paragraph text for animation.
-    const splitProfilePara = new SplitText("#profile-para", {
-      type: "lines",
-    });
+     const aboutFrame =
+          photoFrames.find((frame) => frame.id === "frame-13") ??
+          photoFrames.find((frame) => frame.priority === "S");
 
-    // Creates main animation timeline.
-    const timeline = gsap.timeline({
-      defaults: {
-        ease: "expo.inOut",
-      },
-      scrollTrigger: {
-        trigger: "#profile-container",
-        snap: 1,
-        start: "top 50%",
-        end: "bottom bottom",
-      },
-    });
-
-    timeline
-      // GSAP: Animates page title characters.
-      .fromTo(
-        splitPageName.chars,
-        { opacity: 0, x: 5 },
-        { opacity: 1, x: 0, duration: 0.4, stagger: 0.05 },
-      )
-      // GSAP: Animates paragraph lines in.
-      .fromTo(
-        splitProfilePara.lines,
-        { opacity: 0, x: 10 },
-        { opacity: 1, x: 0, duration: 0.6, stagger: 0.02 },
-      )
-      // GSAP: Animates images dropping down.
-      .fromTo(
-        ".profile-img",
-        { y: -1100 },
-        {
-          y: -340,
-          clearPops: "all",
-          stagger: 0.5,
-          duration: 1.5,
-        },
-      )
-      // GSAP: Animates main text sliding in.
-      .fromTo(
-        "#profile-main",
-        { x: 1610 },
-        {
-          x: 0,
-          duration: 1.8,
-        },
-      );
-  });
-  return (
-    <section
-      id="profile-container"
-      className="page-size page-padding relative" // Main profile section container.
-    >
-      <>
-        <span id="page-profile" className="text-6xl font-rosaline">
-          {/* Animated page title. */}
-          profile
-        </span>
-
-        <div className="w-186 text-justify translate-x-30 translate-y-48">
-          <p
-            id="profile-para"
-            className="font-light text-sm text-justify" // Animated descriptive paragraph.
+     return (
+          <section
+               id="profile-container"
+               className="relative min-h-screen w-full overflow-hidden bg-background px-5 py-20 sm:px-10 lg:px-16"
           >
-            <span
-              data-cursor-hover
-              data-cursor-size="50"
-              className="font-rosaline text-lg text-accent"
-            >
-              Memoir Veritas
-            </span>{" "}
-            is a professional photographer specializing in portraits of female
-            models, capturing genuine emotions and stories through her lens.
-            Born in Provence, her passion was ignited by the inspiring work of
-            photographer{" "}
-            <span
-              data-cursor-hover
-              data-cursor-size="50"
-              className="font-rosaline text-lg text-accent"
-            >
-              Isabelle Laurent
-            </span>
-            . She blends classical and modern styles, focusing on natural lumen
-            to create images with{" "}
-            <span
-              data-cursor-hover
-              data-cursor-size="50"
-              className="font-rosaline text-lg text-accent"
-            >
-              "éclat"
-            </span>
-            —a brilliant glow. Through her unique perspective, she tells
-            intimate stories with{" "}
-            <span
-              data-cursor-hover
-              data-cursor-size="50"
-              className="font-rosaline text-lg text-accent"
-            >
-              truth ("veritas")
-            </span>{" "}
-            and{" "}
-            <span
-              data-cursor-hover
-              data-cursor-size="50"
-              className="font-rosaline text-lg text-accent"
-            >
-              memory ("memoria")
-            </span>
-            , making each portrait a timeless expression of beauty and emotion.
-            Her work invites viewers to feel a connection beyond the image,
-            revealing the soul behind every gaze. Committed to her craft, she
-            continuously evolves her art to reflect authenticity and passion.
-          </p>
-        </div>
-        <div className="translate-y-75 flex-center -rotate-z-3">
-          <span id="profile-main" className="profile-text">
-            {/* Animated main profile text. */}
-            Memoir Veritas
-          </span>
-        </div>
-      </>
+               <div className="relative z-10 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:items-end">
+                    <div>
+                         <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.28em] text-taupe sm:text-xs">
+                              ABOUT HER / PIECES
+                         </p>
+                         <h2 className="max-w-2xl font-serif text-[clamp(2.15rem,4vw,4.5rem)] font-normal leading-[1.06] tracking-[-0.018em] text-text">
+                              她的一些切片
+                         </h2>
+                    </div>
 
-      <>
-        <div
-          data-cursor-hover
-          data-cursor-size="90"
-          className="absolute flex" // Container for animated images.
-        >
-          <Image
-            src={profile_1}
-            alt="profile 1"
-            className="profile-img h-110 w-auto shadow-custom translate-x-265 -translate-y-85 rotate-z-6"
-          />
-          <Image
-            src={profile_2}
-            alt="profile 2"
-            className="profile-img h-110 w-auto shadow-custom translate-x-190 -translate-y-85 rotate-z-18"
-          />
-          <Image
-            src={profile_3}
-            alt="profile 3"
-            className="profile-img h-110 w-auto shadow-custom translate-x-120 -translate-y-85 -rotate-z-12"
-          />
-        </div>
-      </>
-    </section>
-  );
+                    <p className="max-w-105 text-base font-light leading-7 text-text/62 [text-wrap:pretty] lg:justify-self-end lg:text-right">
+                         有些人不是靠一张完美照片被记住，而是靠那些反复出现的小细节。
+                    </p>
+               </div>
+
+               <div className="relative z-10 mt-16 grid gap-10 lg:grid-cols-[minmax(320px,0.55fr)_minmax(280px,0.45fr)] lg:items-center">
+                    {aboutFrame ? (
+                         <figure className="group w-full max-w-[680px]">
+                              <div className="relative aspect-[4/5] max-h-[70vh] overflow-hidden border border-line bg-paper p-3 shadow-custom sm:aspect-[16/11] lg:aspect-[4/5]">
+                                   <div className="relative h-full w-full overflow-hidden">
+                                        <Image
+                                             data-cursor-hover
+                                             data-cursor-size="90"
+                                             src={aboutFrame.src}
+                                             alt={aboutFrame.alt}
+                                             fill
+                                             sizes="(max-width: 1024px) 100vw, 58vw"
+                                             className="object-cover opacity-88 saturate-75 transition duration-700 group-hover:scale-[1.02] group-hover:opacity-100"
+                                             style={{
+                                                  objectPosition:
+                                                       aboutFrame.objectPosition ??
+                                                       "center center",
+                                             }}
+                                        />
+                                   </div>
+                              </div>
+                              <figcaption className="mt-4 border-t border-text/12 pt-3">
+                                   <span className="text-xs font-light uppercase tracking-[0.18em] text-text/42">
+                                        {aboutFrame.label}
+                                   </span>
+                              </figcaption>
+                         </figure>
+                    ) : null}
+
+                    <div className="border-l border-accent/35 pl-6 sm:pl-8">
+                         <p className="mb-8 text-[11px] font-light uppercase tracking-[0.22em] text-accent">
+                              {siteMeta.birthdayDate} / 关于认真看见
+                         </p>
+                         <p className="max-w-115 text-xl font-light leading-[1.8] text-text/78 [text-wrap:pretty] sm:text-[22px]">
+                              <span className="block">
+                                   有些人不是因为被隆重介绍才特别。
+                              </span>
+                              <span className="mt-2 block">
+                                   是当你认真看见她的时候，才发现她
+                                   <span className="whitespace-nowrap">
+                                        本来就特别。
+                                   </span>
+                              </span>
+                         </p>
+                    </div>
+               </div>
+
+               <div className="relative z-10 mt-18 grid gap-x-8 gap-y-10 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-3">
+                    {personalityKeywords.map((keyword, index) => (
+                         <article
+                              key={keyword.id}
+                              className={`border-l border-line pl-5 ${
+                                   index % 3 === 1 ? "lg:translate-y-8" : ""
+                              }`}
+                         >
+                              <p className="mb-4 font-serif text-3xl leading-none text-accent/72 sm:text-4xl">
+                                   {String(index + 1).padStart(2, "0")}
+                              </p>
+                              <div className="mb-4 flex items-baseline justify-between gap-4">
+                                   <h3 className="text-base font-medium tracking-[0.08em] text-text/78">
+                                        {keyword.title}
+                                   </h3>
+                                   <p className="text-[11px] font-light uppercase tracking-[0.18em] text-text/36">
+                                        {keyword.label}
+                                   </p>
+                              </div>
+                              <p className="text-sm font-light leading-7 text-text/54 [text-wrap:pretty]">
+                                   {keyword.description}
+                              </p>
+                         </article>
+                    ))}
+               </div>
+               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(216,167,160,0.10),transparent_30%)]" />
+          </section>
+     );
 }
